@@ -90,7 +90,7 @@ public class AudioTools {
         // codec2 speed
         String speedModeInfo;
         if (SettingsWrapper.isCodec2Enabled(sharedPreferences)) {
-            String codec2ModeName = sharedPreferences.getString(PreferenceKeys.CODEC2_MODE, resources.getStringArray(R.array.codec2_modes)[0]);
+            String codec2ModeName = sharedPreferences.getString(PreferenceKeys.CODEC2_MODE, resources.getStringArray(R.array.codec2_modes)[2]);
             speedModeInfo = AudioTools.extractCodec2Speed(codec2ModeName) + "•c2";
         } else {
             int speed = Integer.parseInt(sharedPreferences.getString(PreferenceKeys.OPUS_BIT_RATE, "3200"));

@@ -11,7 +11,7 @@
             app:title="@string/codec2_mode_title"
             app:entries="@array/codec2_modes"
             app:entryValues="@array/codec2_modes"
-            app:defaultValue="MODE_450=10"
+            app:defaultValue="MODE_1200=5"
             app:summary="%s">
         </ListPreference>
 

@@ -57,7 +57,7 @@ public class Recorder implements Protocol {
         _storage = StorageTools.getStorage(context);
         _childProtocol.initialize(transport, context, _protocolCallback);
 
-        String codec2ModeName = _sharedPreferences.getString(PreferenceKeys.CODEC2_MODE, context.getResources().getStringArray(R.array.codec2_modes)[0]);
+        String codec2ModeName = _sharedPreferences.getString(PreferenceKeys.CODEC2_MODE, context.getResources().getStringArray(R.array.codec2_modes)[2]);
         _codec2ModeId = AudioTools.extractCodec2ModeId(codec2ModeName);
     }
 

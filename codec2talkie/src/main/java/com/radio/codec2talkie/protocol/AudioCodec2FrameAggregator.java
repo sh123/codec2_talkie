@@ -49,7 +49,7 @@ public class AudioCodec2FrameAggregator implements Protocol {
         _outputBufferPos = 0;
         _childProtocol.initialize(transport, context, _protocolCallback);
 
-        String codec2ModeName = _sharedPreferences.getString(PreferenceKeys.CODEC2_MODE, context.getResources().getStringArray(R.array.codec2_modes)[0]);
+        String codec2ModeName = _sharedPreferences.getString(PreferenceKeys.CODEC2_MODE, context.getResources().getStringArray(R.array.codec2_modes)[2]);
         int codec2ModeId = AudioTools.extractCodec2ModeId(codec2ModeName);
         _codec2FrameSize = getPcmAudioBufferSize(codec2ModeId);
     }
