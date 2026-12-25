@@ -38,7 +38,7 @@
             app:title="@string/kiss_cipher_type_title"
             app:entries="@array/kiss_cipher_type_entries"
             app:entryValues="@array/kiss_cipher_type_values"
-            app:defaultValue="disabled"
+            app:defaultValue="Disabled"
             app:summary="%s">
         </ListPreference>
 
