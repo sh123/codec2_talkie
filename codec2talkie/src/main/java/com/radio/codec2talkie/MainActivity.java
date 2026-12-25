@@ -227,15 +227,22 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
         registerReceiver(onBluetoothDisconnected, new IntentFilter(BluetoothDevice.ACTION_ACL_DISCONNECTED));
         registerReceiver(onUsbDetached, new IntentFilter(UsbManager.ACTION_USB_DEVICE_DETACHED));
 
-        // screen always on / auto turn screen on / run above app lock
+        // keep screen on
         if (_sharedPreferences.getBoolean(PreferenceKeys.APP_KEEP_SCREEN_ON, false)) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
-        if (_sharedPreferences.getBoolean(PreferenceKeys.APP_TURN_SCREEN_ON, false)) {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
-        }
-        if (_sharedPreferences.getBoolean(PreferenceKeys.APP_NO_LOCK, false)) {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+
+        // no lock, auto screen on
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(_sharedPreferences.getBoolean(PreferenceKeys.APP_NO_LOCK, false));
+            setTurnScreenOn(_sharedPreferences.getBoolean(PreferenceKeys.APP_TURN_SCREEN_ON, false));
+        } else {
+            if (_sharedPreferences.getBoolean(PreferenceKeys.APP_TURN_SCREEN_ON, false)) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+            }
+            if (_sharedPreferences.getBoolean(PreferenceKeys.APP_NO_LOCK, false)) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+            }
         }
 
         // load device id description mapping

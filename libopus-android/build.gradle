@@ -11,7 +11,7 @@ buildscript {
 
 android {
     android.ndkVersion "21.4.7075529"
-    compileSdkVersion 35
+    compileSdkVersion 36
     namespace "com.radio.opus"
 
     compileOptions {
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         minSdkVersion 23
-        targetSdkVersion 35
+        targetSdkVersion 36
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
             cmake {

@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    compileSdkVersion 35
+    compileSdkVersion 36
     namespace "com.radio.codec2talkie"
 
     buildFeatures {
@@ -13,9 +13,9 @@ android {
     defaultConfig {
         applicationId "com.radio.codec2talkie"
         minSdkVersion 23
-        targetSdkVersion 35
-        versionCode 204
-        versionName "2.4"
+        targetSdkVersion 36
+        versionCode 205
+        versionName "2.5"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -24,6 +24,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.debug
         }
     }
     compileOptions {
