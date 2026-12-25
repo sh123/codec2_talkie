@@ -86,7 +86,7 @@
             app:title="@string/kiss_extensions_radio_sync_title"
             app:summary="@string/kiss_extensions_radio_sync_summary"
             app:useSimpleSummaryProvider="true"
-            app:defaultValue="34">
+            app:defaultValue="12">
         </EditTextPreference>
 
         <CheckBoxPreference
