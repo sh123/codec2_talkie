@@ -6,15 +6,15 @@ import android.text.InputType;
 import android.view.MenuItem;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 
 import com.radio.codec2talkie.R;
+import com.radio.codec2talkie.ui.BaseActivity;
 
-public class SettingsActivity extends AppCompatActivity
+public class SettingsActivity extends BaseActivity
 {
     private static final String[] _numberSettings = {
             // audio

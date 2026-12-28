@@ -15,17 +15,17 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import com.radio.codec2talkie.R;
 import com.radio.codec2talkie.settings.PreferenceKeys;
+import com.radio.codec2talkie.ui.BaseActivity;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 
-public class TcpIpConnectActivity extends AppCompatActivity {
+public class TcpIpConnectActivity extends BaseActivity {
 
     private final int TCP_IP_CONNECTED = 1;
     private final int TCP_IP_FAILED = 2;

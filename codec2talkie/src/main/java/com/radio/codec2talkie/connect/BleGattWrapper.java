@@ -48,7 +48,7 @@ public class BleGattWrapper extends BluetoothGattCallback {
         _callback = callback;
         _mtuSize = DefaultMtuSize;
 
-        int BUFFER_SIZE = 1024;
+        int BUFFER_SIZE = 4096;
         _readBuffer = ByteBuffer.allocateDirect(BUFFER_SIZE);
         _writeBuffer = ByteBuffer.allocateDirect(BUFFER_SIZE);
 

@@ -4,7 +4,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import android.animation.ObjectAnimator;
@@ -37,15 +36,15 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.radio.codec2talkie.MainActivity;
 import com.radio.codec2talkie.R;
 import com.radio.codec2talkie.settings.PreferenceKeys;
 import com.radio.codec2talkie.tools.PermissionsManager;
+import com.radio.codec2talkie.ui.BaseActivity;
 
 import java.util.Arrays;
 import java.util.Set;
 
-public class BleConnectActivity extends AppCompatActivity {
+public class BleConnectActivity extends BaseActivity {
     private static final String TAG = BleConnectActivity.class.getSimpleName();
 
     private final static int SCAN_PERIOD = 5000;

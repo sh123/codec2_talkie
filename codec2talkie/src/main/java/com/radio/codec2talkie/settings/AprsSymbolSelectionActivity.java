@@ -14,13 +14,13 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import com.radio.codec2talkie.R;
 import com.radio.codec2talkie.protocol.aprs.tools.AprsSymbolTable;
+import com.radio.codec2talkie.ui.BaseActivity;
 
-public class AprsSymbolSelectionActivity extends AppCompatActivity {
+public class AprsSymbolSelectionActivity extends BaseActivity {
 
     private static final String TAG = AprsSymbolSelectionActivity.class.getSimpleName();
 

@@ -22,16 +22,16 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import com.radio.codec2talkie.R;
 import com.radio.codec2talkie.connect.BleGattWrapper;
 import com.radio.codec2talkie.tools.PermissionsManager;
+import com.radio.codec2talkie.ui.BaseActivity;
 
 import java.util.Arrays;
 
-public class BluetoothSettingsActivity extends AppCompatActivity {
+public class BluetoothSettingsActivity extends BaseActivity {
 
     private final static int SCAN_PERIOD = 5000;
 

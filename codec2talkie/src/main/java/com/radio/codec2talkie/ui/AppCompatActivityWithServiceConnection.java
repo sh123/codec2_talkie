@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.radio.codec2talkie.app.AppService;
 
-public class AppCompatActivityWithServiceConnection extends AppCompatActivity implements ServiceConnection {
+public class AppCompatActivityWithServiceConnection extends BaseActivity implements ServiceConnection {
 
     private static final String TAG = AppCompatActivityWithServiceConnection.class.getSimpleName();
 

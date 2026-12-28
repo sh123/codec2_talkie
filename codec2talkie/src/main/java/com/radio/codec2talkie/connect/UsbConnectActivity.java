@@ -18,7 +18,6 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import com.hoho.android.usbserial.driver.CdcAcmSerialDriver;
@@ -31,11 +30,12 @@ import com.hoho.android.usbserial.driver.UsbSerialPort;
 import com.hoho.android.usbserial.driver.UsbSerialProber;
 import com.radio.codec2talkie.R;
 import com.radio.codec2talkie.settings.PreferenceKeys;
+import com.radio.codec2talkie.ui.BaseActivity;
 
 import java.io.IOException;
 import java.util.List;
 
-public class UsbConnectActivity extends AppCompatActivity {
+public class UsbConnectActivity extends BaseActivity {
     private static final String TAG = UsbConnectActivity.class.getSimpleName();
 
     private final int USB_NOT_FOUND = 1;

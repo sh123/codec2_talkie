@@ -1,9 +1,9 @@
 package com.radio.codec2talkie;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.view.MenuCompat;
 import androidx.fragment.app.FragmentManager;
@@ -36,7 +36,6 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
@@ -70,11 +69,12 @@ import com.radio.codec2talkie.tools.RadioTools;
 import com.radio.codec2talkie.transport.TransportFactory;
 import com.radio.codec2talkie.connect.UsbConnectActivity;
 import com.radio.codec2talkie.connect.UsbPortHandler;
+import com.radio.codec2talkie.ui.BaseActivity;
 import com.radio.codec2talkie.ui.FragmentMenuHandler;
 
 import java.util.Locale;
 
-public class MainActivity extends AppCompatActivity implements ServiceConnection {
+public class MainActivity extends BaseActivity implements ServiceConnection {
 
     private static final String TAG = MainActivity.class.getSimpleName();
 
@@ -245,6 +245,26 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
             }
         }
+
+        // double back to exit
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                long now = System.currentTimeMillis();
+
+                if (_backPressedTimestamp + BACK_EXIT_MS_DELAY > now) {
+                    exitApplication();
+                } else {
+                    Toast.makeText(
+                            MainActivity.this,
+                            "Press back again to exit",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+
+                _backPressedTimestamp = now;
+            }
+        });
 
         // load device id description mapping
         DeviceIdTools.loadDeviceIdMap(this);
@@ -661,18 +681,6 @@ public class MainActivity extends AppCompatActivity implements ServiceConnection
             menu.setGroupVisible(R.id.group_map, _activeFragment instanceof MapFragment);
         }
         return menu;
-    }
-
-    /** @noinspection deprecation*/
-    @SuppressLint("MissingSuperCall")
-    @Override
-    public void onBackPressed() {
-        if (_backPressedTimestamp + BACK_EXIT_MS_DELAY > System.currentTimeMillis()) {
-            exitApplication();
-        } else {
-            Toast.makeText(getBaseContext(), "Press back again to exit", Toast.LENGTH_SHORT).show();
-        }
-        _backPressedTimestamp = System.currentTimeMillis();
     }
 
     @Override

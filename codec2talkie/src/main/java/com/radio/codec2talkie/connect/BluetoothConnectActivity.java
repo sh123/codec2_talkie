@@ -4,7 +4,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.preference.PreferenceManager;
 
@@ -35,11 +34,12 @@ import android.widget.Toast;
 import com.radio.codec2talkie.R;
 import com.radio.codec2talkie.settings.PreferenceKeys;
 import com.radio.codec2talkie.tools.PermissionsManager;
+import com.radio.codec2talkie.ui.BaseActivity;
 
 import java.io.IOException;
 import java.util.UUID;
 
-public class BluetoothConnectActivity extends AppCompatActivity {
+public class BluetoothConnectActivity extends BaseActivity {
 
     private final static int BT_CONNECT_SUCCESS = 1;
     private final static int BT_CONNECT_FAILURE = 2;

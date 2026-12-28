@@ -17,19 +17,19 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.radio.codec2talkie.MainActivity;
 import com.radio.codec2talkie.R;
 import com.radio.codec2talkie.audio.AudioPlayer;
 import com.radio.codec2talkie.tools.StorageTools;
+import com.radio.codec2talkie.ui.BaseActivity;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class RecorderActivity extends AppCompatActivity {
+public class RecorderActivity extends BaseActivity {
 
     private static final String TAG = MainActivity.class.getSimpleName();
 
