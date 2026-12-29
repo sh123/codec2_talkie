@@ -17,6 +17,7 @@ public class AppCompatActivityWithServiceConnection extends BaseActivity impleme
     private static final String TAG = AppCompatActivityWithServiceConnection.class.getSimpleName();
 
     private AppService _appService;
+    private boolean _isServiceBound = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,18 +27,26 @@ public class AppCompatActivityWithServiceConnection extends BaseActivity impleme
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
         unbindAppService();
+        super.onDestroy();
     }
 
     private void bindAppService() {
-        if (!bindService(new Intent(this, AppService.class), this, Context.BIND_AUTO_CREATE)) {
+        if (_isServiceBound)
+            return;
+        if (bindService(new Intent(this, AppService.class), this, Context.BIND_AUTO_CREATE)) {
+            _isServiceBound = true;
+        } else {
             Log.e(TAG, "Service does not exists or no access");
         }
     }
 
     private void unbindAppService() {
+        if (!_isServiceBound)
+            return;
         unbindService(this);
+        _isServiceBound = false;
+        _appService = null;
     }
 
     @Override

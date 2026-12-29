@@ -32,6 +32,7 @@ public class MapTrack {
 
     private final PositionItemViewModel _positionItemViewModel;
     private final ViewModelStoreOwner _owner;
+    private final LifecycleOwner _lifecycleOwner;
     private final MapView _mapView;
     private final Context _context;
 
@@ -46,8 +47,9 @@ public class MapTrack {
     // track points
     private final HashSet<Marker> _trackMarkers = new HashSet<>();
 
-    public MapTrack(Context context, MapView mapView, ViewModelStoreOwner owner) {
+    public MapTrack(Context context, MapView mapView, ViewModelStoreOwner owner, LifecycleOwner lifecycleOwner) {
         _owner = owner;
+        _lifecycleOwner = lifecycleOwner;
         _mapView = mapView;
         _context = context;
         _positionItemViewModel = new ViewModelProvider(_owner).get(PositionItemViewModel.class);
@@ -63,7 +65,7 @@ public class MapTrack {
 
     public void drawForStationMarker(Marker marker) {
         if (_activeTrackLiveData != null)
-            _activeTrackLiveData.removeObservers((LifecycleOwner) _owner);
+            _activeTrackLiveData.removeObservers(_lifecycleOwner);
 
         for (Marker trackMarker : _trackMarkers) {
             _mapView.getOverlays().remove(trackMarker);
@@ -80,7 +82,7 @@ public class MapTrack {
 
         // FIXME, room livedata sends all list if one item changed event with distinctUntilChanged
         _activeTrackLiveData = _positionItemViewModel.getPositionItems(marker.getId());
-        _activeTrackLiveData.observe((LifecycleOwner) _owner, this::addTrack);
+        _activeTrackLiveData.observe(_lifecycleOwner, this::addTrack);
     }
 
     private void addTrack(List<PositionItem> positions) {

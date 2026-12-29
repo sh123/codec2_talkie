@@ -39,6 +39,7 @@ public class MapStations {
 
     private final PositionItemViewModel _positionItemViewModel;
     private final ViewModelStoreOwner _owner;
+    private final LifecycleOwner _lifecycleOwner;
     private final MapView _mapView;
 
     private final MarkerInfoWindow _infoWindow;
@@ -54,15 +55,16 @@ public class MapStations {
 
     private final MapTrack _activeTrack;
 
-    public MapStations(Context context, MapView mapView, ViewModelStoreOwner owner) {
+    public MapStations(Context context, MapView mapView, ViewModelStoreOwner owner, LifecycleOwner lifecycleOwner) {
         _context = context;
         _owner = owner;
+        _lifecycleOwner = lifecycleOwner;
         _mapView = mapView;
         _positionItemViewModel = new ViewModelProvider(_owner).get(PositionItemViewModel.class);
 
         _aprsSymbolTable = AprsSymbolTable.getInstance(context);
         _infoWindow = new MarkerInfoWindow(org.osmdroid.library.R.layout.bonuspack_bubble, _mapView);
-        _activeTrack = new MapTrack(_context, _mapView, _owner);
+        _activeTrack = new MapTrack(_context, _mapView, _owner, _lifecycleOwner);
 
         _stationItemViewModel = new ViewModelProvider(_owner).get(StationItemViewModel.class);
         loadStations(_showMoving);
@@ -70,11 +72,11 @@ public class MapStations {
 
     private void loadStations(boolean movingOnly) {
         if (_stationItemLiveData != null)
-            _stationItemLiveData.removeObservers((LifecycleOwner) _owner);
+            _stationItemLiveData.removeObservers(_lifecycleOwner);
         removePositionMarkers();
         _stationItemLiveData = _stationItemViewModel.getAllStationItems(movingOnly);
         // FIXME, room livedata sends all list if one item changed event with distinctUntilChanged
-        _stationItemLiveData.observe((LifecycleOwner) _owner, allStations -> {
+        _stationItemLiveData.observe(_lifecycleOwner, allStations -> {
             int cntUpdated = 0;
             for (StationItem station : allStations) {
                 //Log.i(TAG, "new position " + station.getSrcCallsign() + ">" +

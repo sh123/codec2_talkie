@@ -1,6 +1,7 @@
 package com.radio.codec2talkie.maps;
 
 import android.animation.ValueAnimator;
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -39,6 +40,7 @@ import org.osmdroid.events.DelayedMapListener;
 import org.osmdroid.events.MapListener;
 import org.osmdroid.events.ScrollEvent;
 import org.osmdroid.events.ZoomEvent;
+import org.osmdroid.tileprovider.MapTileProviderBase;
 import org.osmdroid.tileprovider.modules.SqlTileWriter;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.GeoPoint;
@@ -69,6 +71,7 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
 
     private final Handler _handler = new Handler(Looper.getMainLooper());
     private final Runnable _autoResumeRunnable = this::resumeFollow;
+    private ValueAnimator _mapAnimator;
 
     private MapStations _mapStations;
 
@@ -126,17 +129,24 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
             _myLocationNewOverlay.enableFollowLocation();
             _mapController.setZoom(_zoomLevel);
         }
-        _myLocationNewOverlay.runOnFirstFix(() -> requireActivity().runOnUiThread(() -> {
-            GeoPoint myLocation = _myLocationNewOverlay.getMyLocation();
-            if (myLocation != null) {
-                _mapController.setCenter(_myLocationNewOverlay.getMyLocation());
-                _mapController.animateTo(_myLocationNewOverlay.getMyLocation());
-            }
-            if (_shouldFollowLocation) {
-                _myLocationNewOverlay.enableFollowLocation();
-            }
-            _mapController.zoomTo(_zoomLevel);
-        }));
+        _myLocationNewOverlay.runOnFirstFix(() -> {
+            Activity activity = getActivity();
+            if (activity == null)
+                return;
+            activity.runOnUiThread(() -> {
+                if (!isAdded() || _mapController == null || _myLocationNewOverlay == null)
+                    return;
+                GeoPoint myLocation = _myLocationNewOverlay.getMyLocation();
+                if (myLocation != null) {
+                    _mapController.setCenter(myLocation);
+                    _mapController.animateTo(myLocation);
+                }
+                if (_shouldFollowLocation) {
+                    _myLocationNewOverlay.enableFollowLocation();
+                }
+                _mapController.zoomTo(_zoomLevel);
+            });
+        });
         _mapView.getOverlays().add(_myLocationNewOverlay);
 
 
@@ -153,7 +163,7 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
         }, AUTO_RESUME_CHECK_TRIGGER_MS));
 
         // stations
-        _mapStations = new MapStations(requireActivity(), _mapView, this);
+        _mapStations = new MapStations(requireContext(), _mapView, this, getViewLifecycleOwner());
     }
 
     @NonNull
@@ -162,6 +172,8 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
             @Override
             public void onLocationChanged(Location location, IMyLocationProvider source) {
                 super.onLocationChanged(location, source);
+                if (location == null)
+                    return;
                 _positionInfo = String.format(Locale.US, "%dkm/h, %d°, %dm, %s, %f, %f",
                         UnitTools.metersPerSecondToKilometersPerHour((int)location.getSpeed()),
                         (int)location.getBearing(),
@@ -188,7 +200,7 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
             @Override
             public void draw(Canvas pCanvas, MapView pMapView, boolean pShadow) {
                 super.draw(pCanvas, pMapView, pShadow);
-                if (_positionInfo == null || !_shouldFollowLocation) return;
+                if (_positionInfo == null || !_shouldFollowLocation || _locationInfoTextView == null) return;
                 _locationInfoTextView.setText(_positionInfo);
             }
         };
@@ -199,7 +211,7 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
         InternalCompassOrientationProvider compassOrientationProvider = new InternalCompassOrientationProvider(context) {
             @Override
             public void onSensorChanged(SensorEvent sensorEvent) {
-                if (_rotateMapCompass && sensorEvent.values.length > 0) {
+                if (_rotateMapCompass && sensorEvent.values.length > 0 && _myLocationNewOverlay != null && _mapView != null) {
                     Location lastLocation = _myLocationNewOverlay.getLastFix();
                     if (lastLocation == null || lastLocation.getSpeed() == 0 || !_rotateMapGps) {
                         // normalize azimuth into [0, 360)
@@ -219,6 +231,8 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
     }
 
     public void rotateMapSmoothly(float targetOrientation) {
+        if (_mapView == null)
+            return;
         float currentOrientation = _mapView.getMapOrientation();
         float delta = targetOrientation - currentOrientation;
         if (delta > 180) {
@@ -226,12 +240,17 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
         } else if (delta < -180) {
             delta += 360;
         }
+        if (_mapAnimator != null)
+            _mapAnimator.cancel();
         ValueAnimator animator = ValueAnimator.ofFloat(currentOrientation, currentOrientation + delta);
+        _mapAnimator = animator;
         animator.setDuration(MAP_ANIMATION_DURATION_MS);
         animator.setInterpolator(new AccelerateDecelerateInterpolator());
         animator.addUpdateListener(animation -> {
-            float animatedValue = (float) animation.getAnimatedValue();
-            _mapView.setMapOrientation(animatedValue);
+            if (_mapView != null) {
+                float animatedValue = (float) animation.getAnimatedValue();
+                _mapView.setMapOrientation(animatedValue);
+            }
         });
         animator.start();
     }
@@ -246,13 +265,16 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
     }
 
     private void saveSettings() {
+        if (_sharedPreferences == null)
+            return;
         SharedPreferences.Editor editor = _sharedPreferences.edit();
         editor.putBoolean(PreferenceKeys.APRS_MAP_MOVE_WITH_POSITION, _shouldFollowLocation);
         editor.putBoolean(PreferenceKeys.APRS_MAP_ROTATE_WITH_GPS, _rotateMapGps);
         editor.putBoolean(PreferenceKeys.APRS_MAP_ROTATE_WITH_COMPASS, _rotateMapCompass);
         editor.putBoolean(PreferenceKeys.APRS_MAP_SHOW_MOVING_STATIONS, _showMoving);
         editor.putBoolean(PreferenceKeys.APRS_MAP_SHOW_RANGE_CIRCLES, _showCircles);
-        editor.putFloat(PreferenceKeys.APRS_MAP_ZOOM_LEVEL, (float)_mapView.getZoomLevelDouble());
+        if (_mapView != null)
+            editor.putFloat(PreferenceKeys.APRS_MAP_ZOOM_LEVEL, (float)_mapView.getZoomLevelDouble());
         editor.apply();
     }
 
@@ -266,6 +288,8 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
 
     private void resumeFollow() {
         _handler.removeCallbacks(_autoResumeRunnable);
+        if (_myLocationNewOverlay == null || _mapController == null)
+            return;
         GeoPoint last = _myLocationNewOverlay.getMyLocation();
         if (last != null) _mapController.animateTo(last);
         _myLocationNewOverlay.enableFollowLocation();
@@ -274,34 +298,69 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
     @Override
     public void onResume() {
         super.onResume();
-        _mapView.onResume();
-        _myLocationNewOverlay.onResume();
-        _myLocationNewOverlay.enableMyLocation();
-        if (_shouldFollowLocation) {
-            _myLocationNewOverlay.enableFollowLocation();
-            _mapController.setZoom(MAP_FOLLOW_ZOOM);
+        if (_mapView != null)
+            _mapView.onResume();
+        if (_myLocationNewOverlay != null) {
+            _myLocationNewOverlay.onResume();
+            _myLocationNewOverlay.enableMyLocation();
+            if (_shouldFollowLocation)
+                _myLocationNewOverlay.enableFollowLocation();
         }
-        _compassOverlay.enableCompass();
+        if (_shouldFollowLocation && _mapController != null)
+            _mapController.setZoom(MAP_FOLLOW_ZOOM);
+        if (_compassOverlay != null)
+            _compassOverlay.enableCompass();
     }
 
     @Override
     public void onPause() {
+        if (_compassOverlay != null)
+            _compassOverlay.disableCompass();
+        if (_myLocationNewOverlay != null) {
+            _myLocationNewOverlay.disableMyLocation();
+            _myLocationNewOverlay.onPause();
+        }
+        if (_mapView != null)
+            _mapView.onPause();
         super.onPause();
-        _compassOverlay.disableCompass();
-        _myLocationNewOverlay.disableMyLocation();
-        _myLocationNewOverlay.onPause();
-        _mapView.onPause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        _handler.removeCallbacks(_autoResumeRunnable);
+        if (_mapAnimator != null) {
+            _mapAnimator.cancel();
+            _mapAnimator = null;
+        }
+        if (_compassOverlay != null)
+            _compassOverlay.disableCompass();
+        if (_myLocationNewOverlay != null) {
+            _myLocationNewOverlay.disableFollowLocation();
+            _myLocationNewOverlay.disableMyLocation();
+        }
+        _mapStations = null;
+        _myLocationNewOverlay = null;
+        _compassOverlay = null;
+        _mapController = null;
+        _mapView = null;
+        _locationInfoTextView = null;
+        super.onDestroyView();
     }
 
     public void updateMyIcon(boolean shouldFlip) {
+        Context context = getContext();
+        if (context == null || _myLocationNewOverlay == null)
+            return;
         Configuration.getInstance().setUserAgentValue(Aprs.APRS_ID + " " + BuildConfig.VERSION_NAME);
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireActivity());
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
 
         // my symbol
-        AprsSymbolTable aprsSymbolTable = AprsSymbolTable.getInstance(requireActivity());
+        AprsSymbolTable aprsSymbolTable = AprsSymbolTable.getInstance(context);
         String mySymbolCode = sharedPreferences.getString(PreferenceKeys.APRS_SYMBOL, "/[");
 
         Bitmap myBitmapIcon = aprsSymbolTable.bitmapFromSymbol(mySymbolCode, true);
+        if (myBitmapIcon == null)
+            return;
         if (AprsSymbolTable.needsRotation(mySymbolCode)) {
             Matrix matrix = new Matrix();
             matrix.postRotate(-90, myBitmapIcon.getWidth() / 2f, myBitmapIcon.getHeight() / 2f);
@@ -318,12 +377,17 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
 
     @Override
     public boolean handleMenuItemClick(MenuItem item) {
+        if (!isAdded() || _mapView == null || _mapController == null || _mapStations == null)
+            return false;
         int itemId = item.getItemId();
         if (itemId == R.id.map_menu_clear_cache) {
+            final MapTileProviderBase tileProvider = _mapView.getTileProvider();
+            if (tileProvider == null)
+                return true;
             new Thread(() -> {
-                _mapView.getTileProvider().clearTileCache();
+                tileProvider.clearTileCache();
                 SqlTileWriter sqlTileWriter = new SqlTileWriter();
-                boolean isCleared = sqlTileWriter.purgeCache(_mapView.getTileProvider().getTileSource().name());
+                boolean isCleared = sqlTileWriter.purgeCache(tileProvider.getTileSource().name());
                 if (isCleared)
                     Log.i(TAG, "Cleanup completed");
                 else
@@ -376,17 +440,23 @@ public class MapFragment extends Fragment implements FragmentMenuHandler {
             saveSettings();
             return true;
         } else if (itemId == R.id.map_menu_move_map) {
+            if (_myLocationNewOverlay == null)
+                return false;
             if (item.isChecked()) {
                 item.setChecked(false);
                 _shouldFollowLocation = false;
                 _myLocationNewOverlay.disableFollowLocation();
-                _locationInfoTextView.setText("");
+                if (_locationInfoTextView != null)
+                    _locationInfoTextView.setText("");
             } else {
                 item.setChecked(true);
                 _shouldFollowLocation = true;
                 _myLocationNewOverlay.enableFollowLocation();
-                _mapController.setCenter(_myLocationNewOverlay.getMyLocation());
-                _mapController.animateTo(_myLocationNewOverlay.getMyLocation());
+                GeoPoint myLocation = _myLocationNewOverlay.getMyLocation();
+                if (myLocation != null) {
+                    _mapController.setCenter(myLocation);
+                    _mapController.animateTo(myLocation);
+                }
                 _mapController.zoomTo(_zoomLevel);
             }
             saveSettings();

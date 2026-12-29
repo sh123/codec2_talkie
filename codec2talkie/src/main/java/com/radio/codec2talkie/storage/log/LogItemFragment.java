@@ -13,13 +13,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.radio.codec2talkie.MainActivity;
 import com.radio.codec2talkie.R;
 import com.radio.codec2talkie.storage.station.StationItemAdapter;
 import com.radio.codec2talkie.storage.position.PositionItemViewModel;
@@ -87,7 +87,7 @@ public class LogItemFragment extends Fragment implements FragmentMenuHandler {
         stationsRecyclerView.setLayoutManager(linearLayoutManagerStations);
         stationsRecyclerView.addItemDecoration(new DividerItemDecoration(stationsRecyclerView.getContext(), DividerItemDecoration.VERTICAL));
 
-        _stationItemViewModel.getAllStationItems(false).observe(requireActivity(), stationsAdapter::submitList);
+        _stationItemViewModel.getAllStationItems(false).observe(getViewLifecycleOwner(), stationsAdapter::submitList);
 
         // launch with filter if station name is provided
         if (_stationName == null) {
@@ -95,10 +95,10 @@ public class LogItemFragment extends Fragment implements FragmentMenuHandler {
             view.findViewById(R.id.log_item_textview).setVisibility(View.GONE);
             view.findViewById(R.id.log_item_group_textview).setVisibility(View.GONE);
             _logItemLiveData = _logItemViewModel.getAllData();
-            _logItemLiveData.observe(requireActivity(), adapter::submitList);
+            _logItemLiveData.observe(getViewLifecycleOwner(), adapter::submitList);
         } else {
             _logItemLiveData = _logItemViewModel.getData(_stationName);
-            _logItemLiveData.observe(requireActivity(), adapter::submitList);
+            _logItemLiveData.observe(getViewLifecycleOwner(), adapter::submitList);
         }
 
         // register live scroll
@@ -120,10 +120,10 @@ public class LogItemFragment extends Fragment implements FragmentMenuHandler {
         final StationItemAdapter stationsAdapter = new StationItemAdapter(new StationItemAdapter.StationItemDiff());
         stationsAdapter.setClickListener(v -> {
             TextView itemView = v.findViewById(R.id.log_view_group_item_title);
-            _logItemLiveData.removeObservers(this);
+            _logItemLiveData.removeObservers(getViewLifecycleOwner());
             _stationName = itemView.getText().toString();
             _logItemLiveData = _logItemViewModel.getData(_stationName);
-            _logItemLiveData.observe(requireActivity(), adapter::submitList);
+            _logItemLiveData.observe(getViewLifecycleOwner(), adapter::submitList);
         });
         return stationsAdapter;
     }
@@ -137,11 +137,8 @@ public class LogItemFragment extends Fragment implements FragmentMenuHandler {
     }
 
     private void restartLogItemFragment(String newData) {
-        LogItemFragment newFragment = newInstance(newData);
-        FragmentTransaction transaction = requireActivity().getSupportFragmentManager().beginTransaction();
-        transaction.replace(R.id.fragmentMain, newFragment);
-        transaction.addToBackStack(null);
-        transaction.commit();
+        if (getActivity() instanceof MainActivity)
+            ((MainActivity) getActivity()).loadMainFragment(newInstance(newData));
     }
 
     private void deleteLogItems(int hours) {
@@ -168,6 +165,8 @@ public class LogItemFragment extends Fragment implements FragmentMenuHandler {
 
     @Override
     public boolean handleMenuItemClick(MenuItem item) {
+        if (!isAdded() || getContext() == null)
+            return false;
         int itemId = item.getItemId();
 
         if (itemId == R.id.log_view_menu_clear_all) {

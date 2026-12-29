@@ -21,6 +21,9 @@ import androidx.preference.PreferenceManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -30,15 +33,18 @@ import com.radio.codec2talkie.R;
 import com.radio.codec2talkie.settings.PreferenceKeys;
 import com.radio.codec2talkie.settings.SettingsWrapper;
 import com.radio.codec2talkie.ui.FragmentMenuHandler;
-import com.radio.codec2talkie.ui.FragmentWithServiceConnection;
 
-public class MessageGroupFragment extends FragmentWithServiceConnection implements FragmentMenuHandler {
+import java.util.List;
+
+public class MessageGroupFragment extends Fragment implements FragmentMenuHandler {
 
     private static final String TAG = MessageGroupFragment.class.getSimpleName();
 
     private MessageGroupViewModel _messageGroupViewModel;
 
     private EditText _editTextFilter;
+    private LiveData<List<String>> _groupsLiveData;
+    private Observer<List<String>> _groupsObserver;
 
     private SharedPreferences _sharedPreferences;
     private boolean _isAckEnabled;
@@ -79,7 +85,9 @@ public class MessageGroupFragment extends FragmentWithServiceConnection implemen
         recyclerView.addItemDecoration(new DividerItemDecoration(recyclerView.getContext(), DividerItemDecoration.VERTICAL));
 
         _messageGroupViewModel = new ViewModelProvider(this).get(MessageGroupViewModel.class);
-        _messageGroupViewModel.getGroups().observe(requireActivity(), adapter::submitList);
+        _groupsObserver = adapter::submitList;
+        _groupsLiveData = _messageGroupViewModel.getGroups();
+        _groupsLiveData.observe(getViewLifecycleOwner(), _groupsObserver);
 
         _editTextFilter = view.findViewById(R.id.message_groups_filter);
         _editTextFilter.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
@@ -94,7 +102,10 @@ public class MessageGroupFragment extends FragmentWithServiceConnection implemen
                 } else {
                     _editTextFilter.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
                 }
-                _messageGroupViewModel.getFilteredGroups(s.toString()).observe(requireActivity(), adapter::submitList);
+                if (_groupsLiveData != null)
+                    _groupsLiveData.removeObserver(_groupsObserver);
+                _groupsLiveData = _messageGroupViewModel.getFilteredGroups(s.toString());
+                _groupsLiveData.observe(getViewLifecycleOwner(), _groupsObserver);
             }
 
             @Override
@@ -111,11 +122,6 @@ public class MessageGroupFragment extends FragmentWithServiceConnection implemen
             }
             return false;
         });
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
     }
 
     private void deleteAll() {
@@ -151,6 +157,8 @@ public class MessageGroupFragment extends FragmentWithServiceConnection implemen
 
     @Override
     public boolean handleMenuItemClick(MenuItem menuItem) {
+        if (!isAdded() || getContext() == null)
+            return false;
         int itemId = menuItem.getItemId();
         if (itemId == R.id.messages_group_menu_clear) {
             deleteAll();

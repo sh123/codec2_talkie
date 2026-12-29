@@ -16,6 +16,7 @@ public class FragmentWithServiceConnection extends Fragment implements ServiceCo
     private static final String TAG = FragmentWithServiceConnection.class.getSimpleName();
 
     private AppService _appService;
+    private Context _bindingContext;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -25,20 +26,27 @@ public class FragmentWithServiceConnection extends Fragment implements ServiceCo
 
     @Override
     public void onDestroy() {
-        super.onDestroy();
         unbindAppService();
+        super.onDestroy();
     }
 
     private void bindAppService() {
-        if (getActivity() != null && !getActivity().bindService(new Intent(getActivity(), AppService.class), this, Context.BIND_AUTO_CREATE)) {
+        if (_bindingContext != null || getContext() == null)
+            return;
+        Context context = getContext().getApplicationContext();
+        if (context.bindService(new Intent(context, AppService.class), this, Context.BIND_AUTO_CREATE)) {
+            _bindingContext = context;
+        } else {
             Log.e(TAG, "Service does not exists or no access");
         }
     }
 
     private void unbindAppService() {
-        if (getActivity() != null) {
-            getActivity().unbindService(this);
-        }
+        if (_bindingContext == null)
+            return;
+        _bindingContext.unbindService(this);
+        _bindingContext = null;
+        _appService = null;
     }
 
     @Override

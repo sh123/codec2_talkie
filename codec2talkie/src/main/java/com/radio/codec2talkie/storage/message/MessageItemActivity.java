@@ -137,8 +137,10 @@ public class MessageItemActivity extends AppCompatActivityWithServiceConnection 
                     ? TextTools.generateRandomString(ACK_LENGTH)
                     : null;
             textMessage.needsRetry = isMessageAckEnabled;
-            getService().sendTextMessage(textMessage);
-            _textEdit.setText("");
+            if (getService() != null) {
+                getService().sendTextMessage(textMessage);
+                _textEdit.setText("");
+            }
         }
     }
 

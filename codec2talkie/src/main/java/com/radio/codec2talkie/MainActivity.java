@@ -85,7 +85,13 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
 
     private final static long BACK_EXIT_MS_DELAY = 2000;
 
+    private static final String TAG_TAB_CALL = "tab_call";
+    private static final String TAG_TAB_MESSAGES = "tab_messages";
+    private static final String TAG_TAB_LOG = "tab_log";
+    private static final String TAG_TAB_MAP = "tab_map";
+
     private AppService _appService;
+    private boolean _isServiceBound = false;
 
     private SharedPreferences _sharedPreferences;
 
@@ -93,7 +99,6 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
     private boolean _isBleEnabled;
 
     // fragments
-    private FragmentMenuHandler _activeFragment;
     private CallFragment _callFragment;
     private MessageGroupFragment _messageGroupFragment;
     private LogItemFragment _logItemFragment;
@@ -206,23 +211,26 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
             _messageGroupFragment = new MessageGroupFragment();
             _logItemFragment = new LogItemFragment();
             _mapFragment = new MapFragment();
+            loadMainFragment(_callFragment, false, TAG_TAB_CALL);
         } else {
-            _callFragment = (CallFragment) getSupportFragmentManager()
-                    .findFragmentByTag(CallFragment.class.getSimpleName());
-            _messageGroupFragment = (MessageGroupFragment) getSupportFragmentManager()
-                    .findFragmentByTag(MessageGroupFragment.class.getSimpleName());
-            _logItemFragment = (LogItemFragment) getSupportFragmentManager()
-                    .findFragmentByTag(LogItemFragment.class.getSimpleName());
-            _mapFragment = (MapFragment) getSupportFragmentManager()
-                    .findFragmentByTag(MapFragment.class.getSimpleName());
+            FragmentManager fragmentManager = getSupportFragmentManager();
+            _callFragment = (CallFragment) fragmentManager.findFragmentByTag(TAG_TAB_CALL);
+            _messageGroupFragment = (MessageGroupFragment) fragmentManager.findFragmentByTag(TAG_TAB_MESSAGES);
+            _logItemFragment = (LogItemFragment) fragmentManager.findFragmentByTag(TAG_TAB_LOG);
+            _mapFragment = (MapFragment) fragmentManager.findFragmentByTag(TAG_TAB_MAP);
+            if (_callFragment == null)
+                _callFragment = new CallFragment();
+            if (_messageGroupFragment == null)
+                _messageGroupFragment = new MessageGroupFragment();
+            if (_logItemFragment == null)
+                _logItemFragment = new LogItemFragment();
+            if (_mapFragment == null)
+                _mapFragment = new MapFragment();
         }
-        if (_activeFragment == null) {
-            loadMainFragment(_callFragment);
-        }
-        findViewById(R.id.btnCall).setOnClickListener(view -> loadMainFragment(_callFragment));
-        findViewById(R.id.btnMessages).setOnClickListener(view -> loadMainFragment(_messageGroupFragment));
-        findViewById(R.id.btnLog).setOnClickListener(view -> loadMainFragment(_logItemFragment));
-        findViewById(R.id.btnMap).setOnClickListener(view -> loadMainFragment(_mapFragment));
+        findViewById(R.id.btnCall).setOnClickListener(view -> loadMainFragment(_callFragment, true, TAG_TAB_CALL));
+        findViewById(R.id.btnMessages).setOnClickListener(view -> loadMainFragment(_messageGroupFragment, true, TAG_TAB_MESSAGES));
+        findViewById(R.id.btnLog).setOnClickListener(view -> loadMainFragment(_logItemFragment, true, TAG_TAB_LOG));
+        findViewById(R.id.btnMap).setOnClickListener(view -> loadMainFragment(_mapFragment, true, TAG_TAB_MAP));
 
         // BT/USB disconnect callbacks
         registerReceiver(onBluetoothDisconnected, new IntentFilter(BluetoothDevice.ACTION_ACL_DISCONNECTED));
@@ -273,13 +281,38 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
         startTransportConnection();
     }
 
-    private void loadMainFragment(Fragment fragment) {
-        _activeFragment = (FragmentMenuHandler)fragment;
+    public void loadMainFragment(Fragment fragment) {
+        loadMainFragment(fragment, true);
+    }
+
+    private void loadMainFragment(Fragment fragment, boolean addToBackStack) {
+        loadMainFragment(fragment, addToBackStack, fragment.getClass().getSimpleName());
+    }
+
+    private void loadMainFragment(Fragment fragment, boolean addToBackStack, String tag) {
+        if (fragment == null || isFinishing() || isDestroyed())
+            return;
         FragmentManager fragmentManager = getSupportFragmentManager();
+        if (fragmentManager.isStateSaved())
+            return;
+        Fragment current = fragmentManager.findFragmentById(R.id.fragmentMain);
+        if (current == fragment)
+            return;
+        if (current != null && current.getClass() == fragment.getClass() && fragment.getArguments() == null
+                && (current.getArguments() == null || current.getArguments().isEmpty()))
+            return;
         FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction();
-        fragmentTransaction.replace(R.id.fragmentMain, fragment, fragment.getClass().getSimpleName());
-        fragmentTransaction.addToBackStack(null);
+        fragmentTransaction.replace(R.id.fragmentMain, fragment, tag);
+        if (addToBackStack)
+            fragmentTransaction.addToBackStack(null);
         fragmentTransaction.commit();
+    }
+
+    private FragmentMenuHandler getActiveMenuFragment() {
+        Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.fragmentMain);
+        if (fragment instanceof FragmentMenuHandler && fragment.isAdded())
+            return (FragmentMenuHandler) fragment;
+        return null;
     }
 
     @Override
@@ -302,10 +335,12 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
-        Log.i(TAG, "onDestroy()");
+        onAppServiceStateChanged.removeCallbacksAndMessages(null);
+        unbindAppService();
         unregisterReceiver(onBluetoothDisconnected);
         unregisterReceiver(onUsbDetached);
+        super.onDestroy();
+        Log.i(TAG, "onDestroy()");
     }
 
     @Override
@@ -470,13 +505,21 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
     }
 
     private void bindAppService() {
-        if (!bindService(new Intent(this, AppService.class), this, Context.BIND_AUTO_CREATE)) {
+        if (_isServiceBound)
+            return;
+        if (bindService(new Intent(this, AppService.class), this, Context.BIND_AUTO_CREATE)) {
+            _isServiceBound = true;
+        } else {
             Log.e(TAG, "Service does not exists or no access");
         }
     }
 
     private void unbindAppService() {
+        if (!_isServiceBound)
+            return;
         unbindService(this);
+        _isServiceBound = false;
+        _appService = null;
     }
 
     private void startAppService(TransportFactory.TransportType transportType) {
@@ -612,16 +655,23 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
         inflater.inflate(R.menu.tracking_menu, menu);
 
         // adjust start/stop state
-        if (AppService.isRunning && _appService != null) {
-            MenuItem item = menu.findItem(R.id.start_tracking);
+        MenuItem sendPositionItem = menu.findItem(R.id.send_position);
+        MenuItem startTrackingItem = menu.findItem(R.id.start_tracking);
+        if (sendPositionItem != null)
+            sendPositionItem.setEnabled(_appService != null);
+        if (startTrackingItem != null)
+            startTrackingItem.setEnabled(_appService != null);
+        if (AppService.isRunning && _appService != null && startTrackingItem != null) {
             if (_appService.isTracking()) {
-                item.setTitle(R.string.menu_stop_tracking);
+                startTrackingItem.setTitle(R.string.menu_stop_tracking);
             } else {
-                item.setTitle(R.string.menu_start_tracking);
+                startTrackingItem.setTitle(R.string.menu_start_tracking);
             }
         }
 
         popup.setOnMenuItemClickListener(item -> {
+            if (_appService == null)
+                return true;
             int itemId = item.getItemId();
             if (itemId == R.id.send_position) {
                 _appService.sendPosition();
@@ -662,8 +712,9 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
                 exitApplication();
                 return true;
             }
-            if (_activeFragment != null)
-                return _activeFragment.handleMenuItemClick(item);
+            FragmentMenuHandler activeFragment = getActiveMenuFragment();
+            if (activeFragment != null)
+                return activeFragment.handleMenuItemClick(item);
             return false;
         });
         popup.show();
@@ -673,12 +724,13 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
         MenuInflater inflater = popup.getMenuInflater();
         Menu menu = popup.getMenu();
         inflater.inflate(R.menu.main_menu, menu);
-        if (_activeFragment != null) {
-            _activeFragment.handleMenuCreation(menu);
-            menu.setGroupVisible(R.id.group_call, _activeFragment instanceof CallFragment);
-            menu.setGroupVisible(R.id.group_messages, _activeFragment instanceof MessageGroupFragment);
-            menu.setGroupVisible(R.id.group_log, _activeFragment instanceof LogItemFragment);
-            menu.setGroupVisible(R.id.group_map, _activeFragment instanceof MapFragment);
+        FragmentMenuHandler activeFragment = getActiveMenuFragment();
+        if (activeFragment != null) {
+            activeFragment.handleMenuCreation(menu);
+            menu.setGroupVisible(R.id.group_call, activeFragment instanceof CallFragment);
+            menu.setGroupVisible(R.id.group_messages, activeFragment instanceof MessageGroupFragment);
+            menu.setGroupVisible(R.id.group_log, activeFragment instanceof LogItemFragment);
+            menu.setGroupVisible(R.id.group_map, activeFragment instanceof MapFragment);
         }
         return menu;
     }
@@ -717,8 +769,9 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
         @SuppressLint("UnsafeIntentLaunch")
         @Override
         public void handleMessage(@NonNull Message msg) {
-            if (_callFragment != null && _callFragment.isAdded())
-                _callFragment.onServiceMessage(msg);
+            if (isFinishing() || isDestroyed())
+                return;
+            _callFragment.onServiceMessage(msg);
 
             switch (AppMessage.values()[msg.what]) {
                 case EV_CONNECTED:

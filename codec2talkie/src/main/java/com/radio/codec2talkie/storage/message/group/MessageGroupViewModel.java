@@ -13,7 +13,7 @@ import java.util.List;
 public class MessageGroupViewModel extends AndroidViewModel {
 
     private final MessageItemRepository _messageItemRepository;
-    private LiveData<List<String>> _messageGroups;
+    private final LiveData<List<String>> _messageGroups;
 
     public MessageGroupViewModel(@NonNull Application application) {
         super(application);
@@ -26,8 +26,7 @@ public class MessageGroupViewModel extends AndroidViewModel {
     }
 
     public LiveData<List<String>> getFilteredGroups(String substring) {
-        _messageGroups = _messageItemRepository.getFilteredGroups(substring);
-        return _messageGroups;
+        return _messageItemRepository.getFilteredGroups(substring);
     }
 
     public void deleteOlderThanHours(int hours) {
