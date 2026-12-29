@@ -61,6 +61,8 @@ public class CallFragment extends FragmentWithServiceConnection implements Fragm
     }
 
     public void onServiceMessage(Message msg) {
+        if (!isAdded() || _btnPtt == null)
+            return;
         switch (AppMessage.values()[msg.what]) {
             case EV_CONNECTED:
                 setStrokeColor(R.color.dark_blue);
@@ -119,6 +121,12 @@ public class CallFragment extends FragmentWithServiceConnection implements Fragm
         _btnPtt.setOnTouchListener(onBtnPttTouchListener);
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        _btnPtt = null;
+    }
+
     public boolean handleKeyUp(int keyCode) {
         switch (keyCode) {
             case KeyEvent.KEYCODE_VOLUME_DOWN:
@@ -166,9 +174,11 @@ public class CallFragment extends FragmentWithServiceConnection implements Fragm
     }
 
     private void setStrokeColor(int color) {
+        if (_btnPtt == null || getContext() == null)
+            return;
         GradientDrawable gradientDrawable = (GradientDrawable) _btnPtt.getBackground();
         int strokeWidthPx = (int) getResources().getDimension(R.dimen.button_stroke);
-        gradientDrawable.setStroke(strokeWidthPx, ContextCompat.getColor(requireContext(), color));
+        gradientDrawable.setStroke(strokeWidthPx, ContextCompat.getColor(getContext(), color));
         _btnPtt.invalidate();
     }
 

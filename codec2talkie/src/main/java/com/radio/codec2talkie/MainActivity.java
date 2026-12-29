@@ -717,7 +717,8 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
         @SuppressLint("UnsafeIntentLaunch")
         @Override
         public void handleMessage(@NonNull Message msg) {
-            _callFragment.onServiceMessage(msg);
+            if (_callFragment != null && _callFragment.isAdded())
+                _callFragment.onServiceMessage(msg);
 
             switch (AppMessage.values()[msg.what]) {
                 case EV_CONNECTED:
