@@ -211,6 +211,10 @@ public class MainActivity extends BaseActivity implements ServiceConnection {
             _messageGroupFragment = new MessageGroupFragment();
             _logItemFragment = new LogItemFragment();
             _mapFragment = new MapFragment();
+            FragmentManager fragmentManager = getSupportFragmentManager();
+            _callFragment = (CallFragment) fragmentManager.findFragmentByTag(TAG_TAB_CALL);
+            if (_callFragment == null)
+                _callFragment = new CallFragment();
             loadMainFragment(_callFragment, false, TAG_TAB_CALL);
         } else {
             FragmentManager fragmentManager = getSupportFragmentManager();

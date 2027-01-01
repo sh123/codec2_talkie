@@ -40,9 +40,19 @@ public class ChecksumTools {
 
     public static int calculateFcs(byte[] data)
     {
+        return calculateFcs(data, 0, data.length);
+    }
+
+    public static int calculateFcs(byte[] data, int offset, int length)
+    {
+        if (offset < 0 || length < 0 || offset > data.length - length) {
+            throw new IllegalArgumentException("Invalid FCS input range");
+        }
+
         int crc = 0xffff;
 
-        for (byte datum : data) {
+        for (int i = offset; i < offset + length; i++) {
+            byte datum = data[i];
             crc = (crc >> 8) ^ _ccitTable[(crc ^ ((int) datum & 0xff)) & 0xff];
             crc &= 0xffff;
         }

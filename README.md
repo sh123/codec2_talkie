@@ -25,7 +25,7 @@ What you can do with this app:
   - Send and receive Codec2/OPUS voice over KISS
   - Send and receive Codec2/OPUS voice encapsulated into APRS UI frames
 - Data communication
-  - Use APRS over FSK 300 (HF, TX only), AFSK1200 (VHF), FreeDV OFDM (HF) or APRS-IS (Internet)
+  - Use APRS over FSK 300 (HF), AFSK1200 (VHF), FreeDV OFDM (HF) or APRS-IS (Internet)
   - Send and receive APRS position reports
   - Send and receive APRS messages
   - APRS log with raw APRS data

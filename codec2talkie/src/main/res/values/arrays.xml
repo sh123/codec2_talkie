@@ -441,7 +441,7 @@
     </string-array>
 
     <string-array name="ports_sound_modem_type_entries">
-        <item>FSK 300 (1600/1800, TX only)</item>
+        <item>FSK 300 (1600/1800)</item>
         <item>AFSK 1200 (1200/2200)</item>
         <item>FreeDV 1600</item>
         <item>FreeDV 2400A</item>

@@ -8,8 +8,6 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import com.radio.codec2talkie.app.AppService;
 
 public class AppCompatActivityWithServiceConnection extends BaseActivity implements ServiceConnection {
