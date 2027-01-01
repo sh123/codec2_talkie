@@ -20,6 +20,19 @@ public class RigCtlFactory {
         String rigName = sharedPreferences.getString(PreferenceKeys.PORTS_SOUND_MODEM_RIG, RIG_DISABLED);
         if (UsbPortHandler.getPort() == null && !rigName.equals(RIG_PHONE_TORCH))
             return new Disabled();
+
+        IcomAddressRig icomRig = IcomAddressRig.forModel(rigName);
+        if (icomRig != null) {
+            Log.i(TAG, "Using rig " + rigName);
+            return icomRig;
+        }
+
+        CatPtt catPtt = CatPtt.forModel(rigName);
+        if (catPtt != null) {
+            Log.i(TAG, "Using rig " + rigName);
+            return catPtt;
+        }
+
         try {
             Class<?> loadClass = Class.forName(String.format("com.radio.codec2talkie.rigctl.%s", rigName));
             Log.i(TAG, "Using rig " + rigName);

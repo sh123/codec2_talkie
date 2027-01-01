@@ -60,7 +60,7 @@
             app:defaultValue="Disabled"
             app:summary="%s">
         </ListPreference>
-
+        
         <EditTextPreference
             app:key="ports_sound_modem_ptt_off_delay_ms"
             app:title="@string/ports_sound_modem_ptt_off_delay_ms_title"

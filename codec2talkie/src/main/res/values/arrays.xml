@@ -491,12 +491,56 @@
     <string-array name="ports_sound_modem_rig_entries">
         <item>Do not use rig control</item>
         <item>Use phone torch</item>
-        <item>Yaesu FT-817/818/MCHF</item>
+        <item>Yaesu FT-817/818/857/897 and mcHF</item>
         <item>ICOM IC-7000</item>
         <item>ICOM IC-7100</item>
         <item>ICOM IC-7200</item>
         <item>ICOM IC-7300</item>
         <item>Xiegu X6100</item>
+        <item>ICOM IC-705</item>
+        <item>ICOM IC-7400</item>
+        <item>ICOM IC-7410</item>
+        <item>ICOM IC-746</item>
+        <item>ICOM IC-746PRO</item>
+        <item>ICOM IC-756PRO</item>
+        <item>ICOM IC-756PRO2</item>
+        <item>ICOM IC-756PRO3</item>
+        <item>ICOM IC-7600</item>
+        <item>ICOM IC-7610</item>
+        <item>ICOM IC-7700</item>
+        <item>ICOM IC-7800</item>
+        <item>ICOM IC-7850</item>
+        <item>ICOM IC-7851</item>
+        <item>ICOM IC-9100</item>
+        <item>ICOM IC-9700</item>
+        <item>ICOM IC-706MKII</item>
+        <item>ICOM IC-706MKIIG</item>
+        <item>ICOM IC-703</item>
+        <item>ICOM IC-707</item>
+        <item>ICOM IC-718</item>
+        <item>ICOM IC-725</item>
+        <item>ICOM IC-775</item>
+        <item>ICOM IC-78</item>
+        <item>ICOM IC-910H</item>
+        <item>Xiegu G90/G90S</item>
+        <item>Xiegu G106C</item>
+        <item>Xiegu X5105</item>
+        <item>Xiegu X108</item>
+        <item>Yaesu FT-450 CAT</item>
+        <item>Yaesu FT-950</item>
+        <item>Yaesu FT-2000</item>
+        <item>Yaesu FT-891</item>
+        <item>Yaesu FT-991</item>
+        <item>Yaesu FT-DX10</item>
+        <item>Yaesu FT-DX101</item>
+        <item>Kenwood TK-90</item>
+        <item>Kenwood TS-480</item>
+        <item>Kenwood TS-570</item>
+        <item>Kenwood TS-590</item>
+        <item>Kenwood TS-2000</item>
+        <item>Elecraft K3/K3S/KX3/KX2</item>
+        <item>QRP Labs QDX</item>
+        <item>(tr)uSDX CAT PTT</item>
     </string-array>
 
     <string-array name="ports_sound_modem_rig_values">
@@ -508,6 +552,50 @@
         <item>Ic7200</item>
         <item>Ic7300</item>
         <item>X6100</item>
+        <item>IcomIc705</item>
+        <item>IcomIc7400</item>
+        <item>IcomIc7410</item>
+        <item>IcomIc746</item>
+        <item>IcomIc746Pro</item>
+        <item>IcomIc756Pro</item>
+        <item>IcomIc756Pro2</item>
+        <item>IcomIc756Pro3</item>
+        <item>IcomIc7600</item>
+        <item>IcomIc7610</item>
+        <item>IcomIc7700</item>
+        <item>IcomIc7800</item>
+        <item>IcomIc7850</item>
+        <item>IcomIc7851</item>
+        <item>IcomIc9100</item>
+        <item>IcomIc9700</item>
+        <item>IcomIc706Mkii</item>
+        <item>IcomIc706Mkiig</item>
+        <item>IcomIc703</item>
+        <item>IcomIc707</item>
+        <item>IcomIc718</item>
+        <item>IcomIc725</item>
+        <item>IcomIc775</item>
+        <item>IcomIc78</item>
+        <item>IcomIc910h</item>
+        <item>XieguG90</item>
+        <item>XieguG106c</item>
+        <item>XieguX5105</item>
+        <item>XieguX108</item>
+        <item>YaesuFt450</item>
+        <item>YaesuFt950</item>
+        <item>YaesuFt2000</item>
+        <item>YaesuFt891</item>
+        <item>YaesuFt991</item>
+        <item>YaesuFtDx10</item>
+        <item>YaesuFtDx101</item>
+        <item>KenwoodTk90</item>
+        <item>KenwoodTs480</item>
+        <item>KenwoodTs570</item>
+        <item>KenwoodTs590</item>
+        <item>KenwoodTs2000</item>
+        <item>ElecraftK3</item>
+        <item>QrpLabsQdx</item>
+        <item>TruSDX</item>
     </string-array>
 
     <string-array name="ports_sound_modem_gain_entries">
